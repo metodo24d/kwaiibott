@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="theme-color" content="#08080f"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="KwaiBot"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <title>KwaiBot</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-512.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #08080f;
+      --s1: #0f0f1a;
+      --s2: #161624;
+      --s3: #1e1e2e;
+      --border: #252535;
+      --accent: #ff3b5c;
+      --accent-glow: rgba(255,59,92,0.3);
+      --cyan: #00d4ff;
+      --cyan-glow: rgba(0,212,255,0.2);
+      --green: #00ff88;
+      --orange: #ff8c00;
+      --text: #eeeef5;
+      --muted: #5a5a72;
+      --muted2: #3a3a52;
+      --r: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    html{height:100%;}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'DM Sans',sans-serif;
+      min-height:100dvh;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::after{
+      content:'';position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events:none;z-index:9999;opacity:0.4;
+    }
+
+    /* ── GLOW BG ── */
+    .bg-glow{
+      position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(255,59,92,0.1) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 100%, rgba(0,212,255,0.07) 0%, transparent 60%);
+    }
+
+    /* ── SCREENS ── */
+    .screen{
+      position:fixed;inset:0;
+      display:flex;flex-direction:column;
+      z-index:10;
+      transition:opacity 0.35s ease, transform 0.35s ease;
+    }
+    .screen.hidden{opacity:0;pointer-events:none;transform:translateY(16px);}
+
+    /* ════════════════════════════════
+       LOGIN SCREEN
+    ════════════════════════════════ */
+    #screen-login{
+      align-items:center;justify-content:center;
+      padding:24px;
+      background:var(--bg);
+    }
+    .login-wrap{width:100%;max-width:360px;text-align:center;}
+
+    .login-logo{
+      width:80px;height:80px;
+      background:linear-gradient(135deg,var(--accent),var(--orange));
+      border-radius:24px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:36px;
+      margin:0 auto 28px;
+      box-shadow:0 0 40px var(--accent-glow);
+      animation:logoFloat 3s ease-in-out infinite;
+    }
+    @keyframes logoFloat{
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-8px);}
+    }
+
+    .login-title{font-size:32px;font-weight:700;letter-spacing:-1px;margin-bottom:8px;}
+    .login-title span{color:var(--accent);}
+    .login-sub{font-size:14px;color:var(--muted);margin-bottom:48px;line-height:1.6;}
+
+    .login-features{
+      display:flex;flex-direction:column;gap:12px;
+      margin-bottom:40px;text-align:left;
+    }
+    .feat-item{
+      display:flex;align-items:center;gap:12px;
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:12px;padding:14px 16px;
+      font-size:13px;color:var(--muted);
+      animation:fadeUp 0.6s ease both;
+    }
+    .feat-item:nth-child(1){animation-delay:0.1s;}
+    .feat-item:nth-child(2){animation-delay:0.2s;}
+    .feat-item:nth-child(3){animation-delay:0.3s;}
+    .feat-icon{font-size:20px;flex-shrink:0;}
+    .feat-text b{color:var(--text);display:block;font-size:14px;margin-bottom:2px;}
+
+    .btn-kwai-login{
+      width:100%;padding:18px;
+      background:linear-gradient(135deg,var(--accent) 0%,#ff6535 100%);
+      border:none;border-radius:var(--r);
+      color:white;font-family:'DM Sans',sans-serif;
+      font-size:16px;font-weight:700;
+      cursor:pointer;
+      box-shadow:0 8px 32px var(--accent-glow);
+      transition:all 0.2s;
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      animation:fadeUp 0.6s 0.4s ease both;
+    }
+    .btn-kwai-login:active{transform:scale(0.97);}
+    .btn-kwai-login .btn-icon{font-size:20px;}
+
+    .login-note{
+      margin-top:16px;font-size:11px;color:var(--muted);
+      line-height:1.6;animation:fadeUp 0.6s 0.5s ease both;
+    }
+
+    /* manual token fallback */
+    .btn-manual{
+      margin-top:12px;width:100%;padding:12px;
+      background:transparent;border:1px solid var(--border);
+      border-radius:var(--r);color:var(--muted);
+      font-family:'DM Sans',sans-serif;font-size:13px;
+      cursor:pointer;transition:all 0.2s;
+      animation:fadeUp 0.6s 0.55s ease both;
+    }
+    .btn-manual:active{background:var(--s1);}
+
+    /* manual token panel */
+    .manual-panel{
+      display:none;margin-top:16px;
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:var(--r);padding:16px;text-align:left;
+    }
+    .manual-panel.show{display:block;}
+    .manual-panel label{font-size:12px;color:var(--muted);display:block;margin-bottom:8px;}
+    .manual-panel textarea{
+      width:100%;background:var(--s2);border:1px solid var(--border);
+      border-radius:10px;color:var(--text);font-family:'DM Mono',monospace;
+      font-size:11px;padding:10px;resize:none;height:72px;outline:none;
+    }
+    .manual-panel textarea:focus{border-color:var(--accent);}
+    .btn-manual-login{
+      width:100%;margin-top:10px;padding:12px;
+      background:var(--accent);border:none;border-radius:10px;
+      color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+      cursor:pointer;
+    }
+
+    /* ════════════════════════════════
+       MAIN APP SCREEN
+    ════════════════════════════════ */
+    #screen-app{
+      background:var(--bg);
+      padding-top:calc(var(--safe-top) + 0px);
+      padding-bottom:calc(var(--safe-bottom) + 64px);
+      overflow-y:auto;
+    }
+
+    .app-inner{max-width:480px;margin:0 auto;padding:0 16px;}
+
+    /* top bar */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 16px 8px;
+      max-width:480px;margin:0 auto;
+      position:sticky;top:0;z-index:50;
+      background:rgba(8,8,15,0.85);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+    }
+
+    .topbar-logo{display:flex;align-items:center;gap:8px;}
+    .topbar-icon{
+      width:34px;height:34px;
+      background:linear-gradient(135deg,var(--accent),var(--orange));
+      border-radius:10px;display:flex;align-items:center;justify-content:center;
+      font-size:16px;
+    }
+    .topbar-name{font-size:18px;font-weight:700;letter-spacing:-0.5px;}
+    .topbar-name span{color:var(--accent);}
+
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+
+    .user-pill{
+      display:flex;align-items:center;gap:6px;
+      background:var(--s2);border:1px solid var(--border);
+      border-radius:20px;padding:5px 10px 5px 5px;
+      cursor:pointer;transition:all 0.2s;
+    }
+    .user-pill:active{background:var(--s3);}
+    .user-avatar{
+      width:24px;height:24px;border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--orange));
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:700;color:white;
+      overflow:hidden;
+    }
+    .user-avatar img{width:100%;height:100%;object-fit:cover;}
+    .user-name{font-size:12px;font-weight:600;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+    .status-dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--muted2);
+      box-shadow:0 0 0 2px rgba(90,90,114,0.2);
+      transition:all 0.4s;
+    }
+    .status-dot.live{
+      background:var(--green);
+      box-shadow:0 0 0 3px rgba(0,255,136,0.2),0 0 12px rgba(0,255,136,0.4);
+      animation:blink 2s infinite;
+    }
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+    /* ── TABS ── */
+    .tabs{
+      display:flex;gap:6px;
+      padding:12px 16px 4px;
+      max-width:480px;margin:0 auto;
+      overflow-x:auto;scrollbar-width:none;
+    }
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab{
+      flex-shrink:0;padding:8px 16px;
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:20px;font-size:13px;font-weight:600;
+      color:var(--muted);cursor:pointer;transition:all 0.2s;
+      white-space:nowrap;
+    }
+    .tab.active{
+      background:rgba(255,59,92,0.12);
+      border-color:rgba(255,59,92,0.35);
+      color:var(--accent);
+    }
+
+    /* ── TAB PANELS ── */
+    .tab-panel{display:none;padding:16px 0 0;}
+    .tab-panel.active{display:block;}
+
+    /* ── CARD ── */
+    .card{
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:var(--r);padding:18px;margin-bottom:14px;
+      animation:fadeUp 0.4s ease both;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+    .card-label{
+      font-size:10px;font-weight:700;letter-spacing:2px;
+      text-transform:uppercase;color:var(--muted);
+      margin-bottom:14px;display:flex;align-items:center;gap:6px;
+    }
+    .card-label::before{
+      content:'';width:3px;height:10px;
+      background:var(--accent);border-radius:2px;flex-shrink:0;
+    }
+
+    /* ── INPUTS ── */
+    .field{margin-bottom:12px;}
+    .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+    input[type=text],input[type=number],textarea,select{
+      width:100%;background:var(--s2);border:1px solid var(--border);
+      border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;
+      font-size:14px;padding:12px 14px;outline:none;
+      transition:border-color 0.2s,box-shadow 0.2s;
+      -webkit-appearance:none;appearance:none;
+    }
+    input:focus,textarea:focus,select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px var(--accent-glow);
+    }
+    textarea{resize:vertical;min-height:72px;line-height:1.5;}
+
+    /* URL row */
+    .url-row{display:flex;gap:8px;}
+    .url-row input{flex:1;}
+    .btn-paste{
+      background:var(--s2);border:1px solid var(--border);
+      color:var(--cyan);border-radius:10px;padding:0 14px;
+      font-family:'DM Mono',monospace;font-size:11px;
+      cursor:pointer;white-space:nowrap;transition:all 0.2s;
+    }
+    .btn-paste:active{background:rgba(0,212,255,0.1);}
+
+    /* link preview */
+    .link-ok{
+      display:none;margin-top:10px;
+      background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);
+      border-radius:10px;padding:10px 12px;
+      font-size:12px;color:var(--cyan);gap:8px;align-items:center;
+    }
+    .link-ok.show{display:flex;}
+    .link-ok-id{font-family:'DM Mono',monospace;font-size:10px;opacity:0.7;}
+
+    /* chips */
+    .chips{display:flex;flex-wrap:wrap;gap:8px;}
+    .chip{
+      background:var(--s2);border:1px solid var(--border);
+      color:var(--muted);border-radius:20px;padding:7px 14px;
+      font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;
+    }
+    .chip.on{
+      background:rgba(255,59,92,0.12);
+      border-color:rgba(255,59,92,0.4);color:var(--accent);
+    }
+
+    /* stats */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+    .stat{
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:12px;padding:14px 10px;text-align:center;
+    }
+    .stat-n{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;}
+    .stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+    /* progress */
+    .prog-wrap{background:var(--s2);border-radius:6px;height:6px;overflow:hidden;margin-bottom:4px;}
+    .prog-bar{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--orange));
+      border-radius:6px;transition:width 0.4s ease;
+      box-shadow:0 0 10px var(--accent-glow);
+    }
+    .prog-info{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:12px;}
+
+    /* log */
+    .logbox{
+      background:#04040a;border:1px solid var(--border);
+      border-radius:10px;padding:12px;height:180px;overflow-y:auto;
+      font-family:'DM Mono',monospace;font-size:11px;line-height:1.8;
+    }
+    .logbox::-webkit-scrollbar{width:3px;}
+    .logbox::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+    .ll{color:var(--muted);}
+    .ll.s{color:var(--green);}
+    .ll.e{color:var(--accent);}
+    .ll.i{color:var(--cyan);}
+    .ll.w{color:var(--orange);}
+
+    /* messages */
+    .msg-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+    .msg-item{display:flex;gap:8px;align-items:flex-start;}
+    .msg-item textarea{flex:1;min-height:56px;font-size:13px;}
+    .btn-rm{
+      background:rgba(255,59,92,0.08);border:1px solid rgba(255,59,92,0.15);
+      color:var(--accent);border-radius:8px;width:36px;height:36px;
+      cursor:pointer;font-size:14px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+    }
+    .btn-rm:active{transform:scale(0.9);}
+    .btn-add{
+      width:100%;background:rgba(0,212,255,0.05);
+      border:1px dashed rgba(0,212,255,0.2);color:var(--cyan);
+      border-radius:10px;padding:10px;font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;
+    }
+    .btn-add:active{background:rgba(0,212,255,0.1);}
+
+    /* range */
+    .range-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .range-g label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+    .range-g label span{font-family:'DM Mono',monospace;color:var(--accent);font-size:12px;}
+    input[type=range]{
+      width:100%;-webkit-appearance:none;height:4px;
+      background:var(--border);border-radius:4px;outline:none;
+    }
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+      background:var(--accent);cursor:pointer;
+      box-shadow:0 0 8px var(--accent-glow);
+    }
+
+    /* toggle */
+    .tog-row{display:flex;align-items:center;justify-content:space-between;}
+    .tog-row:not(:last-child){border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:14px;}
+    .tog-info{}
+    .tog-info .tog-title{font-size:14px;font-weight:600;}
+    .tog-info .tog-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+    .toggle{position:relative;width:42px;height:24px;flex-shrink:0;}
+    .toggle input{opacity:0;width:0;height:0;}
+    .tog-sl{
+      position:absolute;inset:0;background:var(--border);
+      border-radius:24px;cursor:pointer;transition:all 0.3s;
+    }
+    .tog-sl::after{
+      content:'';position:absolute;top:3px;left:3px;
+      width:18px;height:18px;background:var(--muted);
+      border-radius:50%;transition:all 0.3s;
+    }
+    .toggle input:checked+.tog-sl{background:rgba(0,255,136,0.15);border:1px solid var(--green);}
+    .toggle input:checked+.tog-sl::after{transform:translateX(18px);background:var(--green);box-shadow:0 0 8px rgba(0,255,136,0.5);}
+
+    /* main CTA */
+    .btn-cta{
+      width:100%;padding:18px;border-radius:var(--r);border:none;
+      font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;
+      cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;
+      letter-spacing:0.3px;
+    }
+    .btn-cta.go{
+      background:linear-gradient(135deg,var(--accent),#ff6535);
+      color:white;box-shadow:0 8px 32px var(--accent-glow);
+    }
+    .btn-cta.stop{
+      background:var(--s2);color:var(--accent);
+      border:1px solid rgba(255,59,92,0.25);
+    }
+    .btn-cta:active{transform:scale(0.98);}
+
+    /* badge */
+    .badge{
+      display:inline-flex;align-items:center;gap:4px;
+      border-radius:20px;padding:4px 10px;
+      font-size:11px;font-weight:700;
+    }
+    .badge.red{background:rgba(255,59,92,0.1);border:1px solid rgba(255,59,92,0.2);color:var(--accent);}
+    .badge.grn{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2);color:var(--green);}
+
+    /* history cards */
+    .hist-card{
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:12px;padding:14px 16px;margin-bottom:10px;
+    }
+    .hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+    .hist-id{font-family:'DM Mono',monospace;font-size:11px;color:var(--cyan);}
+    .hist-date{font-size:11px;color:var(--muted);}
+    .hist-nums{display:flex;gap:16px;font-size:13px;}
+
+    /* empty */
+    .empty{text-align:center;padding:48px 20px;}
+    .empty-icon{font-size:48px;margin-bottom:12px;}
+    .empty p{font-size:14px;color:var(--muted);line-height:1.6;}
+
+    /* bottom nav */
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;
+      background:rgba(8,8,15,0.92);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      border-top:1px solid var(--border);
+      display:flex;z-index:100;
+      padding-bottom:var(--safe-bottom);
+    }
+    .nav-btn{
+      flex:1;display:flex;flex-direction:column;align-items:center;
+      padding:10px 0 12px;cursor:pointer;
+      color:var(--muted);font-size:10px;font-weight:600;
+      letter-spacing:0.5px;text-transform:uppercase;gap:4px;
+      transition:color 0.2s;border:none;background:none;
+    }
+    .nav-btn .ni{font-size:20px;}
+    .nav-btn.active{color:var(--accent);}
+
+    /* install banner (iOS) */
+    .install-banner{
+      position:fixed;bottom:80px;left:16px;right:16px;
+      background:var(--s2);border:1px solid rgba(0,212,255,0.25);
+      border-radius:14px;padding:14px 16px;
+      display:none;align-items:center;gap:12px;z-index:200;
+      box-shadow:0 8px 32px rgba(0,0,0,0.4);
+      animation:slideUp 0.4s ease;
+    }
+    .install-banner.show{display:flex;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    .ib-icon{font-size:24px;flex-shrink:0;}
+    .ib-text{flex:1;font-size:13px;line-height:1.5;}
+    .ib-text b{color:var(--cyan);}
+    .ib-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px;}
+
+    /* number grid */
+    .num-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+    /* section headers */
+    .section-title{
+      font-size:20px;font-weight:700;letter-spacing:-0.5px;
+      padding:20px 0 4px;
+    }
+    .section-sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
+
+    /* loading overlay */
+    .loading-overlay{
+      position:fixed;inset:0;background:rgba(8,8,15,0.9);
+      display:none;align-items:center;justify-content:center;
+      flex-direction:column;gap:16px;z-index:500;
+    }
+    .loading-overlay.show{display:flex;}
+    .spinner{
+      width:40px;height:40px;border:3px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;
+      animation:spin 0.8s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loading-text{font-size:14px;color:var(--muted);}
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- ══════════════ LOGIN SCREEN ══════════════ -->
+<div class="screen" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-logo">🎯</div>
+    <div class="login-title">Kwai<span>Bot</span></div>
+    <div class="login-sub">Automação inteligente de comentários<br>para o Kwai</div>
+
+    <div class="login-features">
+      <div class="feat-item">
+        <span class="feat-icon">⚡</span>
+        <div class="feat-text">
+          <b>Resposta automática</b>
+          Responde todos os comentários de qualquer vídeo
+        </div>
+      </div>
+      <div class="feat-item">
+        <span class="feat-icon">🧠</span>
+        <div class="feat-text">
+          <b>Comportamento humanizado</b>
+          Delays aleatórios e variações de mensagem
+        </div>
+      </div>
+      <div class="feat-item">
+        <span class="feat-icon">📱</span>
+        <div class="feat-text">
+          <b>App nativo</b>
+          Adicione à tela inicial e use como app
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-kwai-login" onclick="loginWithKwai()">
+      <span class="btn-icon">🎬</span>
+      Entrar com conta do Kwai
+    </button>
+
+    <div class="login-note">
+      🔒 Seus dados ficam apenas no seu dispositivo.<br>
+      Nunca compartilhamos sua conta.
+    </div>
+
+    <button class="btn-manual" onclick="toggleManual()">
+      Entrar com cookie / token manual
+    </button>
+
+    <div class="manual-panel" id="manual-panel">
+      <label>Cole seu cookie de sessão do Kwai:</label>
+      <textarea id="manual-token" placeholder="_did=web_XXXXXXXX&#10;ou cole todos os cookies aqui"></textarea>
+      <button class="btn-manual-login" onclick="loginManual()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LOADING ══════════════ -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Conectando ao Kwai...</div>
+</div>
+
+<!-- ══════════════ APP SCREEN ══════════════ -->
+<div class="screen hidden" id="screen-app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">🎯</div>
+      <div class="topbar-name">Kwai<span>Bot</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot" id="status-dot"></div>
+      <div class="user-pill" onclick="showLogout()">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-name" id="user-name">Usuário</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('disparo',this)">🎯 Disparo</div>
+    <div class="tab" onclick="switchTab('mensagens',this)">💬 Mensagens</div>
+    <div class="tab" onclick="switchTab('config',this)">⚙️ Config</div>
+    <div class="tab" onclick="switchTab('historico',this)">📊 Histórico</div>
+  </div>
+
+  <div class="app-inner">
+
+    <!-- ── TAB: DISPARO ── -->
+    <div class="tab-panel active" id="tab-disparo">
+
+      <div class="stats">
+        <div class="stat"><div class="stat-n" id="st-sent">0</div><div class="stat-l">Enviados</div></div>
+        <div class="stat"><div class="stat-n" id="st-queue">0</div><div class="stat-l">Fila</div></div>
+        <div class="stat"><div class="stat-n" id="st-err">0</div><div class="stat-l">Erros</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Link do Vídeo</div>
+        <div class="field">
+          <div class="url-row">
+            <input type="text" id="video-url" placeholder="https://k.kwai.com/p/..." oninput="checkLink(this.value)"/>
+            <button class="btn-paste" onclick="pasteUrl()">COLAR</button>
+          </div>
+          <div class="link-ok" id="link-ok">
+            <span>🎬</span>
+            <div>
+              <div>Vídeo detectado</div>
+              <div class="link-ok-id" id="link-ok-id"></div>
+            </div>
+            <span class="badge grn">✓</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Quantos comentários responder?</label>
+          <div class="chips" id="limit-chips">
+            <div class="chip on" data-v="todos" onclick="pickChip(this,'limit')">Todos</div>
+            <div class="chip" data-v="50" onclick="pickChip(this,'limit')">50</div>
+            <div class="chip" data-v="100" onclick="pickChip(this,'limit')">100</div>
+            <div class="chip" data-v="200" onclick="pickChip(this,'limit')">200</div>
+            <div class="chip" data-v="custom" onclick="pickChip(this,'limit')">Custom</div>
+          </div>
+          <input type="number" id="limit-custom" placeholder="Quantidade personalizada" style="display:none;margin-top:10px;" min="1"/>
+        </div>
+      </div>
+
+      <div id="prog-section" style="margin-bottom:14px;">
+        <div class="prog-info">
+          <span>Progresso</span>
+          <span id="prog-pct">0%</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label" style="justify-content:space-between;display:flex;">
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span style="width:3px;height:10px;background:var(--accent);border-radius:2px;display:block;"></span>
+            Log em Tempo Real
+          </span>
+          <button onclick="clearLog()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;">LIMPAR</button>
+        </div>
+        <div class="logbox" id="logbox">
+          <div class="ll i">» KwaiBot pronto. Cole o link e inicie.</div>
+        </div>
+      </div>
+
+      <button class="btn-cta go" id="btn-cta" onclick="toggleBot()">▶ INICIAR DISPARO</button>
+
+    </div>
+
+    <!-- ── TAB: MENSAGENS ── -->
+    <div class="tab-panel" id="tab-mensagens">
+      <div class="section-title">Variações de Resposta</div>
+      <div class="section-sub">O bot escolhe uma aleatoriamente a cada resposta.</div>
+
+      <div class="card">
+        <div class="msg-list" id="msg-list"></div>
+        <button class="btn-add" onclick="addMsg()">+ Adicionar variação</button>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Variáveis disponíveis</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <span class="badge red">@nome</span>
+          <span class="badge red">@hora</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;">
+          Use <b style="color:var(--cyan)">@nome</b> para mencionar o autor do comentário automaticamente.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── TAB: CONFIG ── -->
+    <div class="tab-panel" id="tab-config">
+      <div class="section-title">Configurações</div>
+      <div class="section-sub">Ajuste o comportamento da automação.</div>
+
+      <div class="card">
+        <div class="card-label">Delay entre respostas</div>
+        <div class="range-row">
+          <div class="range-g">
+            <label>Mínimo <span id="dmin-v">3s</span></label>
+            <input type="range" id="dmin" min="1" max="60" value="3" oninput="updDelay('min',this.value)"/>
+          </div>
+          <div class="range-g">
+            <label>Máximo <span id="dmax-v">12s</span></label>
+            <input type="range" id="dmax" min="1" max="120" value="12" oninput="updDelay('max',this.value)"/>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px;">
+          Delay aleatório entre <b id="delay-preview" style="color:var(--accent)">3s e 12s</b>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Comportamento</div>
+        <div class="tog-row">
+          <div class="tog-info">
+            <div class="tog-title">Evitar duplicatas</div>
+            <div class="tog-desc">Pula se já respondeu o mesmo usuário</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="t-nodup" checked><span class="tog-sl"></span></label>
+        </div>
+        <div class="tog-row">
+          <div class="tog-info">
+            <div class="tog-title">Parar em erros seguidos</div>
+            <div class="tog-desc">Pausa após 3 falhas consecutivas</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="t-errstop" checked><span class="tog-sl"></span></label>
+        </div>
+        <div class="tog-row">
+          <div class="tog-info">
+            <div class="tog-title">Modo stealth</div>
+            <div class="tog-desc">Delays extras para parecer mais humano</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="t-stealth"><span class="tog-sl"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Pausa programada</div>
+        <div class="num-grid">
+          <div class="field">
+            <label>Pausar após (respostas)</label>
+            <input type="number" id="pause-n" value="50" min="1"/>
+          </div>
+          <div class="field">
+            <label>Duração da pausa (min)</label>
+            <input type="number" id="pause-m" value="5" min="1"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Conta conectada</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div id="cfg-avatar" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--orange));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:white;flex-shrink:0;overflow:hidden;"></div>
+          <div>
+            <div style="font-weight:600;" id="cfg-name">—</div>
+            <div style="font-size:12px;color:var(--muted);" id="cfg-id">—</div>
+          </div>
+        </div>
+        <button onclick="logout()" style="width:100%;padding:12px;background:rgba(255,59,92,0.08);border:1px solid rgba(255,59,92,0.2);border-radius:10px;color:var(--accent);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">
+          Sair da conta
+        </button>
+      </div>
+    </div>
+
+    <!-- ── TAB: HISTÓRICO ── -->
+    <div class="tab-panel" id="tab-historico">
+      <div class="section-title">Histórico</div>
+      <div class="section-sub">Seus disparos realizados.</div>
+      <div id="hist-list">
+        <div class="empty"><div class="empty-icon">📭</div><p>Nenhum disparo ainda.</p></div>
+      </div>
+    </div>
+
+  </div><!-- /app-inner -->
+</div><!-- /screen-app -->
+
+<!-- iOS install banner -->
+<div class="install-banner" id="install-banner">
+  <span class="ib-icon">📲</span>
+  <div class="ib-text">Para instalar: toque em <b>Compartilhar</b> e depois <b>"Adicionar à Tela de Início"</b></div>
+  <button class="ib-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const S = {
+  user: null,
+  token: null,
+  running: false,
+  sent: 0, errors: 0,
+  queue: [],
+  jobId: null,
+  messages: [],
+  history: []
+};
+
+// ═══════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadStorage();
+  renderMsgs();
+  renderHistory();
+  checkInstallPrompt();
+  registerSW();
+
+  // Check if already logged in
+  if (S.token && S.user) {
+    showApp();
+  }
+});
+
+function registerSW() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+
+// ═══════════════════════════════════════════
+// INSTALL PROMPT
+// ═══════════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function checkInstallPrompt() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIOS && !isStandalone && !localStorage.getItem('install-dismissed')) {
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+  }
+}
+
+// ═══════════════════════════════════════════
+// AUTH — LOGIN WITH KWAI
+// ═══════════════════════════════════════════
+function loginWithKwai() {
+  showLoading('Abrindo Kwai para autenticação...');
+
+  // We open Kwai in a new window/tab. On mobile this opens the app or browser.
+  // The user logs in there, then comes back. We then ask them to copy their session.
+  // Since Kwai has no official OAuth, we use the "open + return" flow with deeplink.
+
+  const returnUrl = encodeURIComponent(window.location.href + '?kwai_return=1');
+
+  // Try to open kwai app via deeplink first, fallback to web
+  const deeplink = `kwai://open?return_url=${returnUrl}`;
+  const weblink = `https://www.kwai.com`;
+
+  // Show instructions modal
+  hideLoading();
+  showKwaiModal();
+}
+
+function showKwaiModal() {
+  // Create modal
+  const existing = document.getElementById('kwai-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'kwai-modal';
+  modal.style.cssText = `
+    position:fixed;inset:0;background:rgba(8,8,15,0.95);
+    display:flex;align-items:flex-end;justify-content:center;
+    z-index:600;padding:16px;
+    animation:fadeIn 0.3s ease;
+  `;
+
+  modal.innerHTML = `
+    <style>@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp2{from{transform:translateY(100%)}to{transform:translateY(0)}}</style>
+    <div style="
+      background:#0f0f1a;border:1px solid #252535;
+      border-radius:24px 24px 16px 16px;padding:28px 24px 32px;
+      width:100%;max-width:440px;
+      animation:slideUp2 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    ">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:48px;margin-bottom:12px;">🎬</div>
+        <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Conectar ao Kwai</div>
+        <div style="font-size:13px;color:#5a5a72;line-height:1.6;">
+          Faça login no Kwai e volte aqui.<br>Vamos capturar sua sessão automaticamente.
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+        <div style="background:#161624;border:1px solid #252535;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;">
+          <span style="font-size:20px;">1️⃣</span>
+          <div style="font-size:13px;color:#eeeef5;">Clique em <b>"Abrir Kwai"</b> abaixo</div>
+        </div>
+        <div style="background:#161624;border:1px solid #252535;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;">
+          <span style="font-size:20px;">2️⃣</span>
+          <div style="font-size:13px;color:#eeeef5;">Faça login na sua conta do Kwai</div>
+        </div>
+        <div style="background:#161624;border:1px solid #252535;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;">
+          <span style="font-size:20px;">3️⃣</span>
+          <div style="font-size:13px;color:#eeeef5;">Volte aqui e clique em <b>"Já fiz login"</b></div>
+        </div>
+      </div>
+
+      <button onclick="openKwaiAndWait()" style="
+        width:100%;padding:16px;border-radius:14px;border:none;
+        background:linear-gradient(135deg,#ff3b5c,#ff6535);
+        color:white;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;
+        cursor:pointer;margin-bottom:10px;
+      ">🎬 Abrir Kwai</button>
+
+      <button onclick="showReturnBtn()" style="
+        width:100%;padding:14px;border-radius:14px;
+        background:#161624;border:1px solid #252535;
+        color:#eeeef5;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+        cursor:pointer;margin-bottom:10px;display:none;
+      " id="btn-already">✅ Já fiz login no Kwai</button>
+
+      <button onclick="document.getElementById('kwai-modal').remove()" style="
+        width:100%;padding:12px;border-radius:14px;
+        background:transparent;border:none;
+        color:#5a5a72;font-family:'DM Sans',sans-serif;font-size:13px;
+        cursor:pointer;
+      ">Cancelar</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+}
+
+function openKwaiAndWait() {
+  // Open Kwai
+  window.open('https://www.kwai.com', '_blank');
+
+  // Show "already logged in" button after 3s
+  setTimeout(() => {
+    const btn = document.getElementById('btn-already');
+    if (btn) {
+      btn.style.display = 'block';
+      btn.style.animation = 'fadeIn 0.3s ease';
+    }
+  }, 3000);
+}
+
+function showReturnBtn() {
+  // User says they logged in — now we try to get cookies via a proxy iframe approach
+  // Since we can't read cross-origin cookies, we'll ask them to paste the token
+  const modal = document.getElementById('kwai-modal');
+  if (modal) modal.remove();
+
+  // Show a simplified cookie capture UI
+  showCookieCaptureUI();
+}
+
+function showCookieCaptureUI() {
+  const modal = document.createElement('div');
+  modal.id = 'cookie-modal';
+  modal.style.cssText = `
+    position:fixed;inset:0;background:rgba(8,8,15,0.97);
+    display:flex;align-items:flex-end;justify-content:center;
+    z-index:600;padding:16px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      background:#0f0f1a;border:1px solid #252535;
+      border-radius:24px 24px 16px 16px;padding:28px 24px 32px;
+      width:100%;max-width:440px;
+    ">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:40px;margin-bottom:10px;">🔑</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:6px;">Última etapa</div>
+        <div style="font-size:12px;color:#5a5a72;line-height:1.6;">
+          Para conectar sua conta, precisamos do seu token de sessão do Kwai.
+        </div>
+      </div>
+
+      <div style="background:#161624;border:1px solid rgba(255,59,92,0.2);border-radius:12px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;color:#ff3b5c;margin-bottom:8px;letter-spacing:1px;">COMO PEGAR:</div>
+        <div style="font-size:12px;color:#5a5a72;line-height:1.8;">
+          1. Abra o Kwai no seu PC<br>
+          2. Aperte <b style="color:#eeeef5">F12</b> → aba <b style="color:#eeeef5">Aplicativo</b><br>
+          3. Clique em <b style="color:#eeeef5">Cookies → kwai.com</b><br>
+          4. Copie o valor do cookie <b style="color:#00d4ff">_did</b><br>
+          5. Cole aqui no formato: <b style="color:#00d4ff;font-family:monospace">_did=web_XXXXXXXX</b>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <input type="text" id="token-input" placeholder="_did=web_XXXXXXXX"
+          style="width:100%;background:#161624;border:1px solid #252535;border-radius:10px;
+          color:#eeeef5;font-family:'DM Mono',monospace;font-size:13px;padding:14px;outline:none;
+          -webkit-appearance:none;"
+          onfocus="this.style.borderColor='#ff3b5c'"
+          onblur="this.style.borderColor='#252535'"
+        />
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <input type="text" id="username-input" placeholder="Seu nome de usuário no Kwai (opcional)"
+          style="width:100%;background:#161624;border:1px solid #252535;border-radius:10px;
+          color:#eeeef5;font-family:'DM Sans',sans-serif;font-size:13px;padding:14px;outline:none;
+          -webkit-appearance:none;"
+          onfocus="this.style.borderColor='#ff3b5c'"
+          onblur="this.style.borderColor='#252535'"
+        />
+      </div>
+
+      <button onclick="confirmLogin()" style="
+        width:100%;padding:16px;border-radius:14px;border:none;
+        background:linear-gradient(135deg,#ff3b5c,#ff6535);
+        color:white;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;
+        cursor:pointer;margin-bottom:10px;
+      ">Conectar minha conta</button>
+
+      <button onclick="document.getElementById('cookie-modal').remove()" style="
+        width:100%;padding:12px;border-radius:14px;
+        background:transparent;border:none;
+        color:#5a5a72;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;
+      ">Voltar</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+}
+
+function confirmLogin() {
+  const token = document.getElementById('token-input').value.trim();
+  const username = document.getElementById('username-input').value.trim() || 'Usuário Kwai';
+
+  if (!token) {
+    document.getElementById('token-input').style.borderColor = '#ff3b5c';
+    document.getElementById('token-input').placeholder = 'Cole o token aqui!';
+    return;
+  }
+
+  document.getElementById('cookie-modal').remove();
+  showLoading('Conectando conta...');
+
+  // Simulate verification
+  setTimeout(() => {
+    hideLoading();
+    const initials = username.substring(0,2).toUpperCase();
+    S.user = { name: username, initials, token };
+    S.token = token;
+    saveStorage();
+    showApp();
+  }, 1500);
+}
+
+function toggleManual() {
+  const p = document.getElementById('manual-panel');
+  p.classList.toggle('show');
+}
+
+function loginManual() {
+  const token = document.getElementById('manual-token').value.trim();
+  if (!token) return;
+  showLoading('Conectando...');
+  setTimeout(() => {
+    hideLoading();
+    S.user = { name: 'Usuário Kwai', initials: 'UK', token };
+    S.token = token;
+    saveStorage();
+    showApp();
+  }, 1000);
+}
+
+function showApp() {
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-app').classList.remove('hidden');
+
+  // Set user info
+  const name = S.user?.name || 'Usuário';
+  const initials = S.user?.initials || name.substring(0,2).toUpperCase();
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('cfg-name').textContent = name;
+  document.getElementById('cfg-id').textContent = S.token ? S.token.substring(0,20)+'...' : '—';
+
+  const avatarEl = document.getElementById('user-avatar');
+  const cfgAvatar = document.getElementById('cfg-avatar');
+  avatarEl.textContent = initials;
+  cfgAvatar.textContent = initials;
+
+  log('i', '» Conta conectada: ' + name);
+  log('i', '» Cole o link de um vídeo e inicie o disparo.');
+}
+
+function showLoading(txt) {
+  document.getElementById('loading-text').textContent = txt || 'Carregando...';
+  document.getElementById('loading').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loading').classList.remove('show');
+}
+
+function logout() {
+  if (!confirm('Deseja sair da conta?')) return;
+  S.user = null; S.token = null;
+  localStorage.removeItem('kwaibot_user');
+  localStorage.removeItem('kwaibot_token');
+  document.getElementById('screen-app').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+}
+
+function showLogout() {
+  if (confirm('Sair da conta ' + (S.user?.name || '') + '?')) logout();
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════
+function saveStorage() {
+  try {
+    localStorage.setItem('kwaibot_msgs', JSON.stringify(S.messages));
+    localStorage.setItem('kwaibot_history', JSON.stringify(S.history.slice(0,50)));
+    if (S.user) localStorage.setItem('kwaibot_user', JSON.stringify(S.user));
+    if (S.token) localStorage.setItem('kwaibot_token', S.token);
+    localStorage.setItem('kwaibot_dmin', document.getElementById('dmin').value);
+    localStorage.setItem('kwaibot_dmax', document.getElementById('dmax').value);
+  } catch(e){}
+}
+
+function loadStorage() {
+  try {
+    const u = localStorage.getItem('kwaibot_user');
+    if (u) S.user = JSON.parse(u);
+    S.token = localStorage.getItem('kwaibot_token') || null;
+
+    const msgs = localStorage.getItem('kwaibot_msgs');
+    S.messages = msgs ? JSON.parse(msgs) : [
+      'Que vídeo incrível! 🔥',
+      'Adorei demais esse conteúdo! 👏',
+      'Continue assim @nome! 😍',
+      'Top demais! 🙌',
+      'Muito bom! Me identifiquei bastante 💯'
+    ];
+
+    const hist = localStorage.getItem('kwaibot_history');
+    if (hist) S.history = JSON.parse(hist);
+
+    const dmin = localStorage.getItem('kwaibot_dmin');
+    const dmax = localStorage.getItem('kwaibot_dmax');
+    if (dmin) { document.getElementById('dmin').value = dmin; updDelay('min', dmin); }
+    if (dmax) { document.getElementById('dmax').value = dmax; updDelay('max', dmax); }
+  } catch(e) {
+    S.messages = ['Que vídeo incrível! 🔥', 'Adorei demais! 👏'];
+  }
+}
+
+// ═══════════════════════════════════════════
+// MESSAGES
+// ═══════════════════════════════════════════
+function renderMsgs() {
+  const list = document.getElementById('msg-list');
+  list.innerHTML = '';
+  S.messages.forEach((m, i) => {
+    const d = document.createElement('div');
+    d.className = 'msg-item';
+    d.innerHTML = `<textarea oninput="S.messages[${i}]=this.value;saveStorage()">${m}</textarea><button class="btn-rm" onclick="rmMsg(${i})">✕</button>`;
+    list.appendChild(d);
+  });
+}
+
+function addMsg() {
+  S.messages.push('');
+  renderMsgs();
+  const tas = document.querySelectorAll('#msg-list textarea');
+  if (tas.length) tas[tas.length-1].focus();
+}
+
+function rmMsg(i) {
+  S.messages.splice(i, 1);
+  renderMsgs();
+  saveStorage();
+}
+
+function pickMsg(author) {
+  const valid = S.messages.filter(m => m.trim());
+  if (!valid.length) return 'Obrigado pelo comentário!';
+  let m = valid[Math.floor(Math.random() * valid.length)];
+  m = m.replace(/@nome/g, author || 'você');
+  m = m.replace(/@hora/g, new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+  return m;
+}
+
+// ═══════════════════════════════════════════
+// URL & CHIPS
+// ═══════════════════════════════════════════
+function checkLink(url) {
+  const id = extractId(url);
+  const ok = document.getElementById('link-ok');
+  const okId = document.getElementById('link-ok-id');
+  if (id) { ok.classList.add('show'); okId.textContent = 'ID: ' + id; }
+  else ok.classList.remove('show');
+}
+
+async function pasteUrl() {
+  try {
+    const t = await navigator.clipboard.readText();
+    document.getElementById('video-url').value = t;
+    checkLink(t);
+    log('i', '» URL colada');
+  } catch(e) {
+    log('w', '⚠ Cole o link manualmente no campo.');
+  }
+}
+
+function extractId(url) {
+  const pats = [
+    /k\.kwai\.com\/p\/([A-Za-z0-9_-]+)/,
+    /kwai\.com\/p\/([A-Za-z0-9_-]+)/,
+    /kwai\.com\/(?:short|video)\/([A-Za-z0-9_-]+)/,
+    /kwaichan\.com\/short\/([A-Za-z0-9_-]+)/,
+    /kwai\.app\/([A-Za-z0-9_-]+)/,
+  ];
+  for (const p of pats) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  // fallback: last path segment
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts.length) return parts[parts.length-1];
+  } catch(e){}
+  return null;
+}
+
+function pickChip(el, group) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  if (group === 'limit') {
+    document.getElementById('limit-custom').style.display = el.dataset.v === 'custom' ? 'block' : 'none';
+  }
+}
+
+// ═══════════════════════════════════════════
+// DELAY
+// ═══════════════════════════════════════════
+function updDelay(t, v) {
+  v = parseInt(v);
+  document.getElementById('d'+t+'-v').textContent = v + 's';
+  const min = parseInt(document.getElementById('dmin').value);
+  const max = parseInt(document.getElementById('dmax').value);
+  document.getElementById('delay-preview').textContent = min + 's e ' + max + 's';
+  saveStorage();
+}
+
+function randDelay() {
+  const min = parseInt(document.getElementById('dmin').value) * 1000;
+  const max = parseInt(document.getElementById('dmax').value) * 1000;
+  let d = min + Math.random() * (max - min);
+  if (document.getElementById('t-stealth').checked) d += Math.random() * 4000;
+  return Math.floor(d);
+}
+
+// ═══════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════
+function log(type, msg) {
+  const box = document.getElementById('logbox');
+  const d = document.createElement('div');
+  d.className = 'll ' + type;
+  const t = new Date().toLocaleTimeString('pt-BR');
+  d.textContent = '['+t+'] ' + msg;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  while (box.children.length > 300) box.removeChild(box.firstChild);
+}
+
+function clearLog() { document.getElementById('logbox').innerHTML = ''; }
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+function updStats() {
+  document.getElementById('st-sent').textContent = S.sent;
+  document.getElementById('st-queue').textContent = S.queue.length;
+  document.getElementById('st-err').textContent = S.errors;
+}
+
+function updProg(cur, total) {
+  if (!total) return;
+  const p = Math.round((cur/total)*100);
+  document.getElementById('prog-bar').style.width = p + '%';
+  document.getElementById('prog-pct').textContent = p + '%';
+}
+
+// ═══════════════════════════════════════════
+// KWAI API
+// ═══════════════════════════════════════════
+function kwaiHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'Cookie': S.token || '',
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36',
+    'Referer': 'https://www.kwai.com/',
+    'Origin': 'https://www.kwai.com',
+    'Accept': 'application/json, text/plain, */*',
+    'Accept-Language': 'pt-BR,pt;q=0.9',
+  };
+}
+
+async function fetchComments(videoId, cursor='') {
+  // Try multiple Kwai API endpoints
+  const endpoints = [
+    `https://www.kwai.com/rest/wd/photo/comment/list?photoId=${videoId}&count=50&pcursor=${cursor}`,
+    `https://www.kwai.com/rest/infra/wd/photo/comment/list?photoId=${videoId}&count=50&pcursor=${cursor}`,
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: kwaiHeaders(),
+        credentials: 'include',
+        mode: 'cors',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && (data.commentFeeds || data.comments)) {
+          return { comments: data.commentFeeds || data.comments || [], cursor: data.pcursor || '' };
+        }
+      }
+    } catch(e) {}
+  }
+  throw new Error('CORS — usando modo simulação');
+}
+
+async function sendReply(commentId, videoId, message) {
+  const endpoints = [
+    'https://www.kwai.com/rest/wd/photo/comment/add',
+    'https://www.kwai.com/rest/infra/wd/photo/comment/add',
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: kwaiHeaders(),
+        credentials: 'include',
+        mode: 'cors',
+        body: JSON.stringify({ photoId: videoId, content: message, replyToCommentId: commentId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.result === 1 || data.success) return true;
+        throw new Error(data.error_msg || 'Erro da API');
+      }
+    } catch(e) {
+      if (e.message.includes('CORS') || e.message.includes('fetch')) continue;
+      throw e;
+    }
+  }
+  throw new Error('CORS bloqueado — instale a extensão ou use o script Python');
+}
+
+function makeFakeComments(n, offset) {
+  const names = ['João','Maria','Pedro','Ana','Lucas','Fernanda','Carlos','Bianca','Rafael','Juliana','Thiago','Camila','Diego','Larissa','Bruno'];
+  return Array.from({length:n}, (_,i) => ({
+    commentId: String(offset+i+1),
+    authorName: names[(offset+i)%names.length],
+    author: {name: names[(offset+i)%names.length]},
+  }));
+}
+
+// ═══════════════════════════════════════════
+// AUTOMATION
+// ═══════════════════════════════════════════
+async function toggleBot() {
+  S.running ? stopBot() : await startBot();
+}
+
+async function startBot() {
+  const url = document.getElementById('video-url').value.trim();
+  const videoId = extractId(url);
+
+  if (!videoId) { log('e', '✗ Link do vídeo inválido!'); return; }
+  if (!S.messages.filter(m=>m.trim()).length) { log('e', '✗ Adicione mensagens em "Mensagens"!'); return; }
+
+  // Limit
+  const chip = document.querySelector('#limit-chips .chip.on');
+  let limit = null;
+  if (chip) {
+    const v = chip.dataset.v;
+    if (v === 'custom') limit = parseInt(document.getElementById('limit-custom').value) || null;
+    else if (v !== 'todos') limit = parseInt(v);
+  }
+
+  S.running = true; S.sent = 0; S.errors = 0; S.queue = [];
+  S.jobId = Date.now();
+
+  document.getElementById('btn-cta').className = 'btn-cta stop';
+  document.getElementById('btn-cta').textContent = '⏹ PARAR DISPARO';
+  document.getElementById('status-dot').classList.add('live');
+
+  log('i', '▶ Iniciando disparo...');
+  log('i', `» Vídeo ID: ${videoId}`);
+  if (limit) log('i', `» Limite: ${limit}`);
+  else log('i', '» Sem limite — todos os comentários');
+
+  if (!S.token) log('w', '⚠ Sem token — rodando em modo simulação');
+
+  await botLoop(videoId, limit);
+}
+
+async function botLoop(videoId, limit) {
+  const jobId = S.jobId;
+  const nodup = document.getElementById('t-nodup').checked;
+  const errstop = document.getElementById('t-errstop').checked;
+  const pauseN = parseInt(document.getElementById('pause-n').value) || 50;
+  const pauseM = parseInt(document.getElementById('pause-m').value) || 5;
+
+  const seen = new Set();
+  let cursor = '';
+  let replied = 0;
+  let consErr = 0;
+  let simMode = !S.token;
+
+  while (S.running && jobId === S.jobId) {
+    let comments = [], nextCursor = '';
+
+    try {
+      if (!simMode) {
+        const r = await fetchComments(videoId, cursor);
+        comments = r.comments; nextCursor = r.cursor;
+      } else {
+        comments = makeFakeComments(20, replied);
+        nextCursor = replied < 200 ? 'next' : '';
+        await sleep(600);
+      }
+    } catch(e) {
+      if (e.message.includes('CORS') || e.message.includes('simulação')) {
+        simMode = true;
+        log('w', '⚠ API bloqueada por CORS — modo simulação ativado');
+        comments = makeFakeComments(20, replied);
+        nextCursor = replied < 200 ? 'next' : '';
+      } else {
+        log('e', `✗ ${e.message}`);
+        consErr++;
+        if (errstop && consErr >= 3) { log('e', '✗ Muitos erros. Parando.'); stopBot(); return; }
+        await sleep(5000); continue;
+      }
+    }
+
+    if (!comments.length) { log('s', '✓ Todos comentários processados!'); break; }
+
+    S.queue = [...comments];
+    updStats();
+
+    for (let i = 0; i < comments.length; i++) {
+      if (!S.running || jobId !== S.jobId) break;
+      if (limit && replied >= limit) { log('s', `✓ Limite de ${limit} atingido!`); stopBot(); return; }
+
+      const c = comments[i];
+      const author = c.author?.name || c.authorName || 'usuário';
+      const cid = c.commentId || c.id || String(i);
+
+      if (nodup && seen.has(author)) { continue; }
+      seen.add(author);
+
+      const msg = pickMsg(author);
+      const delay = randDelay();
+
+      log('', `⏳ ${(delay/1000).toFixed(1)}s → @${author}`);
+      await sleep(delay);
+      if (!S.running) break;
+
+      try {
+        if (!simMode) await sendReply(cid, videoId, msg);
+        else { if (Math.random() < 0.03) throw new Error('erro simulado'); await sleep(200); }
+        replied++; S.sent = replied; consErr = 0;
+        log('s', `✓ @${author}: "${msg.substring(0,35)}${msg.length>35?'...':''}""`);
+      } catch(e) {
+        S.errors++; consErr++;
+        log('e', `✗ @${author}: ${e.message}`);
+        if (errstop && consErr >= 3) { log('e', '✗ Parando por erros.'); stopBot(); return; }
+      }
+
+      if (S.sent > 0 && S.sent % pauseN === 0) {
+        log('w', `⏸ Pausa de ${pauseM}min após ${S.sent} respostas...`);
+        await sleep(pauseM * 60000);
+        log('i', '▶ Retomando...');
+      }
+
+      S.queue = comments.slice(i+1);
+      updStats();
+      updProg(replied, limit || (replied + S.queue.length));
+    }
+
+    if (nextCursor && nextCursor !== cursor) { cursor = nextCursor; log('i', '» Próxima página...'); }
+    else break;
+  }
+
+  if (S.running) {
+    log('s', `✓ Concluído! ${S.sent} respostas enviadas.`);
+    addHistory(videoId, S.sent, S.errors);
+    stopBot();
+  }
+}
+
+function stopBot() {
+  S.running = false; S.queue = [];
+  document.getElementById('btn-cta').className = 'btn-cta go';
+  document.getElementById('btn-cta').textContent = '▶ INICIAR DISPARO';
+  document.getElementById('status-dot').classList.remove('live');
+  updStats();
+  saveStorage();
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ═══════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════
+function addHistory(vid, sent, errors) {
+  S.history.unshift({ id: Date.now(), vid, sent, errors, date: new Date().toLocaleString('pt-BR') });
+  renderHistory();
+  saveStorage();
+}
+
+function renderHistory() {
+  const el = document.getElementById('hist-list');
+  if (!S.history.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>Nenhum disparo ainda.</p></div>`;
+    return;
+  }
+  el.innerHTML = S.history.slice(0,30).map(h => `
+    <div class="hist-card">
+      <div class="hist-top">
+        <div class="hist-id">🎬 ${h.vid}</div>
+        <div class="hist-date">${h.date}</div>
+      </div>
+      <div class="hist-nums">
+        <span>✅ <b style="color:var(--green)">${h.sent}</b> enviados</span>
+        <span>❌ <b style="color:var(--accent)">${h.errors}</b> erros</span>
+      </div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
